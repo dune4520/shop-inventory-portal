@@ -1,7 +1,19 @@
+import "dotenv/config";
+
 import { PrismaClient, UserRole } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcrypt";
 
-const prisma = new PrismaClient();
+const databaseUrl = process.env.DATABASE_URL;
+
+if (!databaseUrl) {
+  throw new Error("DATABASE_URL must be set before running prisma/seed.ts");
+}
+
+const adapter = new PrismaPg({
+  connectionString: databaseUrl
+});
+const prisma = new PrismaClient({ adapter });
 
 type SeedUser = {
   email: string;
