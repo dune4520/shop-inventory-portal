@@ -1,0 +1,47 @@
+{
+  "name": "body-shop-inventory-portal",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "ems:watch": "tsx src/services/emsWatcher.ts",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@intuit/oauth-client": "npm:intuit-oauth@^4.2.3",
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "latest",
+    "bcrypt": "^6.0.0",
+    "chokidar": "^5.0.0",
+    "intuit-oauth": "^4.2.3",
+    "next": "latest",
+    "next-auth": "^4.24.14",
+    "node-quickbooks": "^2.0.50",
+    "pg": "^8.20.0",
+    "react": "latest",
+    "react-dom": "latest",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "latest",
+    "@tailwindcss/postcss": "latest",
+    "@types/bcrypt": "^6.0.0",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "eslint": "latest",
+    "eslint-config-next": "latest",
+    "prisma": "latest",
+    "tailwindcss": "latest",
+    "tsx": "^4.22.1",
+    "typescript": "latest"
+  }
+}
