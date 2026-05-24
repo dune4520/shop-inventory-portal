@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  OWNER
+  TECHNICIAN
+  PRODUCTION_MANAGER
+  PARTS_MANAGER
+  ESTIMATOR
+
+  @@map("user_role")
+}
+
+enum RepairOrderStatus {
+  ACTIVE                      @map("Active")
+  AWAITING_ESTIMATE_ALIGNMENT @map("Awaiting Estimate Alignment")
+  CLOSED                      @map("Closed")
+
+  @@map("ro_status")
+}
+
+enum RoPartStatus {
+  PENDING_MATCH            @map("Pending Match")
+  PENDING_STOCK_ALLOCATION @map("Pending Stock Allocation")
+  ALLOCATED                @map("Allocated")
+  NEEDS_ORDERING           @map("Needs Ordering")
+  ORDERED                  @map("Ordered")
+  ARRIVED                  @map("Arrived")
+
+  @@map("part_status")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique @db.VarChar(255)
+  name         String?  @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  role         UserRole @default(TECHNICIAN)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([role], map: "idx_users_role")
+  @@map("users")
+}
+
+model Inventory {
+  id             Int      @id @default(autoincrement())
+  partNumber     String   @unique @map("part_number") @db.VarChar(100)
+  description    String?
+  manufacturer   String?  @db.VarChar(100)
+  category       String?  @db.VarChar(100)
+  vinPrefix      String?  @map("vin_prefix") @db.VarChar(20)
+  binLocation    String?  @map("bin_location") @db.VarChar(100)
+  quantityOnHand Int      @default(0) @map("quantity_on_hand")
+  reorderPoint   Int      @default(0) @map("reorder_point")
+  costPrice      Decimal  @default(0) @map("cost_price") @db.Decimal(10, 2)
+  cccListPrice   Decimal  @default(0) @map("ccc_list_price") @db.Decimal(10, 2)
+  imageUrl       String?  @map("image_url")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@index([partNumber], map: "idx_inventory_part_number")
+  @@index([vinPrefix], map: "idx_inventory_vin_prefix")
+  @@index([manufacturer], map: "idx_inventory_manufacturer")
+  @@map("inventory")
+}
+
+model RepairOrder {
+  id                   Int               @id @default(autoincrement())
+  roNumber             String            @unique @map("ro_number") @db.VarChar(50)
+  customerName         String?           @map("customer_name") @db.VarChar(255)
+  vin                  String            @db.VarChar(17)
+  vehicleYearMakeModel String?           @map("vehicle_year_make_model") @db.VarChar(255)
+  status               RepairOrderStatus @default(ACTIVE)
+  targetCompletionDate DateTime?         @map("target_completion_date")
+  closedAt             DateTime?         @map("closed_at")
+  createdAt            DateTime          @default(now()) @map("created_at")
+  updatedAt            DateTime          @updatedAt @map("updated_at")
+
+  parts       RoPart[]
+  leakageLogs LeakageLog[]
+
+  @@index([roNumber], map: "idx_repair_orders_ro_number")
+  @@index([vin], map: "idx_repair_orders_vin")
+  @@index([status], map: "idx_repair_orders_status")
+  @@map("repair_orders")
+}
+
+model RoPart {
+  id                  Int          @id @default(autoincrement())
+  roId                Int          @map("ro_id")
+  partNumber          String       @map("part_number") @db.VarChar(100)
+  description         String?
+  quantityRequested   Int          @default(1) @map("quantity_requested")
+  quantityAllocated   Int          @default(0) @map("quantity_allocated")
+  costPrice           Decimal      @default(0) @map("cost_price") @db.Decimal(10, 2)
+  cccListPrice        Decimal      @default(0) @map("ccc_list_price") @db.Decimal(10, 2)
+  status              RoPartStatus @default(PENDING_MATCH)
+  isInEms             Boolean      @default(false) @map("is_in_ems")
+  isPhysicallyUsed    Boolean      @default(false) @map("is_physically_used")
+  addedByUser         String       @default("EMS") @map("added_by_user") @db.VarChar(100)
+  purchaseOrderNumber String?      @map("purchase_order_number") @db.VarChar(100)
+  procurementSource   String?      @map("procurement_source") @db.VarChar(50)
+  estimatedDelivery   DateTime?    @map("estimated_delivery")
+  carrierStatus       String       @default("Ordered") @map("carrier_status") @db.VarChar(100)
+  isDelayed           Boolean      @default(false) @map("is_delayed")
+  allocatedAt         DateTime?    @map("allocated_at")
+  createdAt           DateTime     @default(now()) @map("created_at")
+  updatedAt           DateTime     @updatedAt @map("updated_at")
+
+  repairOrder RepairOrder @relation(fields: [roId], references: [id], onDelete: Cascade)
+
+  @@index([roId, partNumber], map: "idx_ro_parts_lookup")
+  @@index([partNumber], map: "idx_ro_parts_part_number")
+  @@index([status], map: "idx_ro_parts_status")
+  @@index([purchaseOrderNumber], map: "idx_ro_parts_po")
+  @@map("ro_parts")
+}
+
+model LeakageLog {
+  id              Int      @id @default(autoincrement())
+  roId            Int      @map("ro_id")
+  leakedAmount    Decimal  @default(0) @map("leaked_amount") @db.Decimal(10, 2)
+  recoveredAmount Decimal  @default(0) @map("recovered_amount") @db.Decimal(10, 2)
+  notes           String?
+  loggedAt        DateTime @default(now()) @map("logged_at")
+
+  repairOrder RepairOrder @relation(fields: [roId], references: [id], onDelete: Cascade)
+
+  @@index([roId], map: "idx_leakage_logs_ro_id")
+  @@map("leakage_logs")
+}
