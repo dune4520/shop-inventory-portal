@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 const metrics = [
   {
@@ -52,6 +54,10 @@ const pendingAllocations = [
 ];
 
 export default function DashboardPage() {
+export default async function DashboardPage() {
+  const session = await getServerSession(authOptions);
+  const signedInUser = session?.user;
+
   return (
     <div className="page-stack">
       <section className="hero">
@@ -60,6 +66,7 @@ export default function DashboardPage() {
           <h2>Track inventory, repair orders, and profit leakage in one place.</h2>
           <p>
             This starter app connects the database foundation to the first operating screens:
+            The database foundation, owner login, and first operating screens are now connected:
             inventory lookup, RO allocation, technician scanning flow, and supplement leakage
             visibility.
           </p>
@@ -70,6 +77,9 @@ export default function DashboardPage() {
           </Link>
           <Link className="button secondary" href="/repair-orders">
             Open RO Queue
+          </Link>
+          <Link className="button secondary" href="/leakage">
+            Track Leakage
           </Link>
         </div>
       </section>
@@ -131,6 +141,23 @@ export default function DashboardPage() {
           <div className="button-row">
             <Link className="button secondary" href="/login">
               View Login Shell
+          <h3>System status</h3>
+          <p className="section-copy">
+            Authentication is active. The next setup work is enforcing role-based access on each
+            dashboard and replacing this starter display data with live Prisma queries from your
+            PostgreSQL inventory and repair-order tables.
+          </p>
+          {signedInUser ? (
+            <p className="metric-note">
+              Signed in as <strong>{signedInUser.email}</strong> with role{" "}
+              <span className="badge success">{signedInUser.role}</span>.
+            </p>
+          ) : (
+            <p className="metric-note">Sign in to confirm your account and role.</p>
+          )}
+          <div className="button-row">
+            <Link className="button secondary" href="/account">
+              View Account
             </Link>
             <Link className="button secondary" href="/mobile/tech-queue">
               Mobile Scanner

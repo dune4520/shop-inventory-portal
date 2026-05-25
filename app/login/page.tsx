@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import { LoginForm } from "./login-form";
+
 const roles = [
   "OWNER",
   "PRODUCTION_MANAGER",
@@ -16,6 +19,8 @@ export default function LoginPage() {
           <p>
             The database now stores hashed passwords and roles. This screen is the visual shell for
             the NextAuth credentials flow that can be wired in next.
+            Sign in with one of the seeded shop accounts. Passwords are checked against the
+            hashed values stored in PostgreSQL.
           </p>
         </div>
       </section>
@@ -35,6 +40,9 @@ export default function LoginPage() {
             Continue
           </button>
         </form>
+        <Suspense fallback={<div className="card">Loading sign in form...</div>}>
+          <LoginForm />
+        </Suspense>
 
         <aside className="card">
           <h3>Role coverage</h3>
