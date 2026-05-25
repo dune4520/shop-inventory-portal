@@ -224,6 +224,11 @@ p {
   color: var(--accent);
 }
 
+.success-card {
+  border-color: rgba(22, 121, 76, 0.28);
+  background: linear-gradient(135deg, #fff, #effcf6);
+}
+
 .table-wrap {
   overflow-x: auto;
 }
@@ -279,6 +284,36 @@ th {
   gap: 1rem;
 }
 
+.filter-grid,
+.inventory-form-grid,
+.compact-form-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.compact-form-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-top: 1rem;
+}
+
+.wide-field {
+  grid-column: span 2;
+}
+
+.form-actions {
+  align-items: end;
+  display: flex;
+}
+
+.checkbox-field {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  font-weight: 800;
+  gap: 0.55rem;
+}
+
 .field {
   display: grid;
   gap: 0.45rem;
@@ -297,6 +332,239 @@ th {
   padding: 0.8rem 0.9rem;
 }
 
+.inventory-row-form {
+  align-items: center;
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns:
+    minmax(12rem, 1.3fr)
+    repeat(4, minmax(7rem, 0.75fr))
+    repeat(4, minmax(5.5rem, 0.55fr))
+    minmax(9rem, 0.75fr)
+    minmax(8rem, 0.65fr);
+}
+
+.inventory-row-form input {
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  width: 100%;
+}
+
+.inventory-row-actions {
+  align-items: center;
+  display: flex;
+  gap: 0.45rem;
+}
+
+.inline-action-form {
+  margin-top: 0.55rem;
+}
+
+.inventory-thumb {
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  display: block;
+  height: 4rem;
+  margin-top: 0.55rem;
+  object-fit: cover;
+  width: 4rem;
+}
+
+.ro-list {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.ro-card {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.ro-card-header {
+  align-items: start;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.part-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.part-list h4 {
+  margin: 0;
+}
+
+.part-row {
+  align-items: center;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns:
+    minmax(12rem, 1.4fr)
+    repeat(4, minmax(5.25rem, 0.5fr))
+    minmax(9rem, 0.9fr)
+    repeat(2, minmax(4.5rem, 0.45fr))
+    repeat(2, minmax(6rem, 0.65fr))
+    minmax(8rem, 0.7fr)
+    minmax(4.5rem, 0.45fr)
+    minmax(9rem, 0.75fr);
+  padding-top: 0.75rem;
+}
+
+.part-row input,
+.part-row select,
+.compact-form-grid input,
+.compact-form-grid select {
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  width: 100%;
+}
+
+.part-row-actions {
+  align-items: center;
+  display: flex;
+  gap: 0.45rem;
+}
+
+.ordering-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.ordering-card {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.ordering-form-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.ordering-form-grid input,
+.ordering-form-grid select {
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  width: 100%;
+}
+
+.ordering-actions {
+  align-items: end;
+  display: flex;
+}
+
+.approval-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.approval-card {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.notification-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.notification-card {
+  align-items: start;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 1rem;
+}
+
+.notification-card.unread {
+  background: #fffaf0;
+  border-color: rgba(170, 91, 0, 0.28);
+}
+
+.notification-card.read {
+  background: #fff;
+}
+
+.invoice-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.invoice-card {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.user-row-form {
+  align-items: center;
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: minmax(10rem, 1fr) minmax(9rem, 0.8fr) minmax(7rem, 0.6fr) minmax(12rem, 1fr) auto;
+}
+
+.user-row-form input,
+.user-row-form select {
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  width: 100%;
+}
+
+.leakage-log-list {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.leakage-log-entry {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.65rem;
+}
+
+.leakage-log-entry span,
+.leakage-log-entry p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.form-message {
+  border-radius: 0.85rem;
+  font-weight: 700;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+}
+
+.form-message.error {
+  background: #ffe4e4;
+  color: var(--accent);
+}
+
 .mobile-preview {
   border-radius: 2rem;
   background: #172033;
@@ -311,8 +579,20 @@ th {
   padding: 1rem;
 }
 
+.mobile-form {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.scanner-field {
+  display: grid;
+  gap: 0.85rem;
+}
+
 .scan-box {
   display: grid;
+  gap: 0.35rem;
   min-height: 10rem;
   place-items: center;
   border: 2px dashed #98a6bb;
@@ -320,6 +600,38 @@ th {
   color: var(--muted);
   font-weight: 800;
   text-align: center;
+}
+
+.scan-box span {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.scanner-box {
+  background: #0f172a;
+  color: #d8e0eb;
+  overflow: hidden;
+  position: relative;
+}
+
+.scanner-box.active {
+  border-color: var(--success);
+}
+
+.scanner-video {
+  background: #0f172a;
+  border-radius: 0.8rem;
+  max-height: 18rem;
+  min-height: 10rem;
+  object-fit: cover;
+  width: 100%;
+}
+
+.scanner-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
 }
 
 @media (max-width: 900px) {
@@ -333,7 +645,29 @@ th {
 
   .hero,
   .content-grid,
-  .metric-grid {
+  .metric-grid,
+  .filter-grid,
+  .inventory-form-grid,
+  .inventory-row-form,
+  .compact-form-grid,
+  .part-row,
+  .ordering-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wide-field {
+    grid-column: auto;
+  }
+
+  .ro-card-header {
+    display: grid;
+  }
+
+  .notification-card {
+    grid-template-columns: 1fr;
+  }
+
+  .user-row-form {
     grid-template-columns: 1fr;
   }
 
