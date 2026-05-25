@@ -9,8 +9,14 @@ export const metadata: Metadata = {
 
 const navigation = [
   { href: "/", label: "Dashboard" },
+  { href: "/production", label: "Production" },
   { href: "/inventory", label: "Inventory" },
   { href: "/repair-orders", label: "Repair Orders" },
+  { href: "/ordering", label: "Ordering" },
+  { href: "/leakage", label: "Leakage" },
+  { href: "/invoicing", label: "Invoicing" },
+  { href: "/ems", label: "CCC EMS" },
+  { href: "/notifications", label: "Notifications" },
   { href: "/mobile/tech-queue", label: "Tech Mobile Queue" },
   { href: "/production", label: "Production" },
   { href: "/inventory", label: "Inventory" },
