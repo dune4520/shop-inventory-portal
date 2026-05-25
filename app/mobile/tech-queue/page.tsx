@@ -1,3 +1,17 @@
+const queueItems = [
+  {
+    ro: "RO-10482",
+    task: "Scan clips and fasteners pulled for front bumper",
+    vehicle: "Tesla Model Y"
+  },
+  {
+    ro: "RO-10503",
+    task: "Attach high-voltage warning labels to RO",
+    vehicle: "Lucid Air"
+  }
+];
+
+export default function TechQueuePage() {
 import { RepairOrderStatus, RoPartStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { markPartPhysicallyUsed, recordTechnicianPartUse } from "./actions";
@@ -68,6 +82,8 @@ export default async function TechQueuePage() {
           <p className="eyebrow">Technician mobile workflow</p>
           <h2>Scan a part, pick an RO, and record usage from the floor.</h2>
           <p>
+            This page is designed as the mobile landing screen for technicians. It keeps financial
+            metrics out of view while focusing on barcode scanning and assigned vehicle work.
             This page is designed as the mobile landing screen for technicians. It records physical
             part usage against active repair orders without exposing financial leakage totals.
           </p>
@@ -77,6 +93,16 @@ export default async function TechQueuePage() {
       <section className="content-grid">
         <article className="mobile-preview">
           <div className="mobile-screen">
+            <h3>Part scanner</h3>
+            <div className="scan-box">Camera barcode scanner placeholder</div>
+            <div className="button-row" style={{ marginTop: "1rem" }}>
+              <button className="button" type="button">
+                Tap to Scan
+              </button>
+              <button className="button secondary" type="button">
+                Manual Entry
+              </button>
+            </div>
             <h3>Record part use</h3>
             <form action={recordTechnicianPartUse} className="mobile-form">
               <div className="field">
@@ -113,6 +139,9 @@ export default async function TechQueuePage() {
         </article>
 
         <article className="card">
+          <h3>Assigned queue</h3>
+          <p className="section-copy">
+            The future live version will pull active assignments and RO choices from PostgreSQL.
           <h3>Active repair order queue</h3>
           <p className="section-copy">
             These active jobs are available for technician part usage. Financial metrics remain on
@@ -124,6 +153,15 @@ export default async function TechQueuePage() {
                 <tr>
                   <th>RO</th>
                   <th>Vehicle</th>
+                  <th>Task</th>
+                </tr>
+              </thead>
+              <tbody>
+                {queueItems.map((item) => (
+                  <tr key={item.ro}>
+                    <td>{item.ro}</td>
+                    <td>{item.vehicle}</td>
+                    <td>{item.task}</td>
                   <th>VIN</th>
                   <th>Recent parts</th>
                 </tr>

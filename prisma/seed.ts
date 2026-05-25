@@ -1,3 +1,7 @@
+import { PrismaClient, UserRole } from "@prisma/client";
+import bcrypt from "bcrypt";
+
+const prisma = new PrismaClient();
 import "dotenv/config";
 
 import { PrismaClient, UserRole } from "@prisma/client";

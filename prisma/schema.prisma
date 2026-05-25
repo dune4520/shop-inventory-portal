@@ -150,6 +150,7 @@ model RoPart {
   createdAt           DateTime     @default(now()) @map("created_at")
   updatedAt           DateTime     @updatedAt @map("updated_at")
 
+  repairOrder RepairOrder @relation(fields: [roId], references: [id], onDelete: Cascade)
   repairOrder  RepairOrder   @relation(fields: [roId], references: [id], onDelete: Cascade)
   invoiceLines InvoiceLine[]
 

@@ -68,6 +68,9 @@ SEED_ESTIMATOR_PASSWORD="your-estimator-password"
 npm run prisma:seed
 ```
 
+### Inventory performance
+
+The inventory table is indexed on `part_number` and `vin_prefix` so large part catalogs can be searched quickly by barcode, part number, or vehicle prefix.
 Owners can create additional staff accounts at `/users`. Supported staff roles are:
 
 - `OWNER`

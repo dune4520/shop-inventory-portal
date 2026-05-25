@@ -53,6 +53,7 @@ const pendingAllocations = [
   }
 ];
 
+export default function DashboardPage() {
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
   const signedInUser = session?.user;
@@ -64,6 +65,7 @@ export default async function DashboardPage() {
           <p className="eyebrow">Production manager command center</p>
           <h2>Track inventory, repair orders, and profit leakage in one place.</h2>
           <p>
+            This starter app connects the database foundation to the first operating screens:
             The database foundation, owner login, and first operating screens are now connected:
             inventory lookup, RO allocation, technician scanning flow, and supplement leakage
             visibility.
@@ -130,6 +132,15 @@ export default async function DashboardPage() {
         </article>
 
         <aside className="card">
+          <h3>Next build steps</h3>
+          <p className="section-copy">
+            Replace this starter data with Prisma queries once PostgreSQL is available locally.
+            The schema already includes users, inventory, repair orders, line-item parts, and
+            leakage logs.
+          </p>
+          <div className="button-row">
+            <Link className="button secondary" href="/login">
+              View Login Shell
           <h3>System status</h3>
           <p className="section-copy">
             Authentication is active. The next setup work is enforcing role-based access on each

@@ -17,6 +17,8 @@ export default function LoginPage() {
           <p className="eyebrow">Role-based access shell</p>
           <h2>Prepare secure entry for managers, estimators, parts, and technicians.</h2>
           <p>
+            The database now stores hashed passwords and roles. This screen is the visual shell for
+            the NextAuth credentials flow that can be wired in next.
             Sign in with one of the seeded shop accounts. Passwords are checked against the
             hashed values stored in PostgreSQL.
           </p>
@@ -24,6 +26,20 @@ export default function LoginPage() {
       </section>
 
       <section className="content-grid">
+        <form className="card form">
+          <h3>Sign in</h3>
+          <div className="field">
+            <label htmlFor="email">Email</label>
+            <input id="email" name="email" placeholder="owner@yourshop.com" type="email" />
+          </div>
+          <div className="field">
+            <label htmlFor="password">Password</label>
+            <input id="password" name="password" placeholder="Password" type="password" />
+          </div>
+          <button className="button" type="button">
+            Continue
+          </button>
+        </form>
         <Suspense fallback={<div className="card">Loading sign in form...</div>}>
           <LoginForm />
         </Suspense>
