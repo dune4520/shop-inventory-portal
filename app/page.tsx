@@ -132,6 +132,15 @@ export default async function DashboardPage() {
         </article>
 
         <aside className="card">
+          <h3>Next build steps</h3>
+          <p className="section-copy">
+            Replace this starter data with Prisma queries once PostgreSQL is available locally.
+            The schema already includes users, inventory, repair orders, line-item parts, and
+            leakage logs.
+          </p>
+          <div className="button-row">
+            <Link className="button secondary" href="/login">
+              View Login Shell
           <h3>System status</h3>
           <p className="section-copy">
             Authentication is active. The next setup work is enforcing role-based access on each
