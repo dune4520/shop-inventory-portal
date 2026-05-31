@@ -53,6 +53,14 @@ enum InvoiceStatus {
   @@map("invoice_status")
 }
 
+enum VendorInvoiceStatus {
+  NEEDS_REVIEW
+  APPROVED
+  REJECTED
+
+  @@map("vendor_invoice_status")
+}
+
 model User {
   id           Int      @id @default(autoincrement())
   email        String   @unique @db.VarChar(255)
@@ -118,9 +126,10 @@ model RepairOrder {
   createdAt            DateTime          @default(now()) @map("created_at")
   updatedAt            DateTime          @updatedAt @map("updated_at")
 
-  parts       RoPart[]
-  leakageLogs LeakageLog[]
-  invoices    Invoice[]
+  parts          RoPart[]
+  leakageLogs    LeakageLog[]
+  invoices       Invoice[]
+  vendorInvoices VendorInvoice[]
 
   @@index([roNumber], map: "idx_repair_orders_ro_number")
   @@index([vin], map: "idx_repair_orders_vin")
@@ -150,6 +159,9 @@ model RoPart {
   createdAt           DateTime     @default(now()) @map("created_at")
   updatedAt           DateTime     @updatedAt @map("updated_at")
 
+  repairOrder         RepairOrder          @relation(fields: [roId], references: [id], onDelete: Cascade)
+  invoiceLines        InvoiceLine[]
+  vendorInvoiceLines  VendorInvoiceLine[]
   repairOrder RepairOrder @relation(fields: [roId], references: [id], onDelete: Cascade)
   repairOrder  RepairOrder   @relation(fields: [roId], references: [id], onDelete: Cascade)
   invoiceLines InvoiceLine[]
@@ -217,4 +229,59 @@ model LeakageLog {
 
   @@index([roId], map: "idx_leakage_logs_ro_id")
   @@map("leakage_logs")
+}
+
+model VendorInvoice {
+  id             Int                 @id @default(autoincrement())
+  vendorName     String?             @map("vendor_name") @db.VarChar(255)
+  invoiceNumber  String?             @map("invoice_number") @db.VarChar(100)
+  invoiceDate    DateTime?           @map("invoice_date")
+  poNumber       String?             @map("po_number") @db.VarChar(100)
+  roId           Int?                @map("ro_id")
+  fileName       String              @map("file_name") @db.VarChar(255)
+  fileMimeType   String              @map("file_mime_type") @db.VarChar(100)
+  storagePath    String?             @map("storage_path")
+  rawOcrText     String?             @map("raw_ocr_text")
+  status         VendorInvoiceStatus @default(NEEDS_REVIEW)
+  uploadedBy     String?             @map("uploaded_by") @db.VarChar(255)
+  approvedBy     String?             @map("approved_by") @db.VarChar(255)
+  approvedAt     DateTime?           @map("approved_at")
+  rejectedReason String?             @map("rejected_reason")
+  notes          String?
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  repairOrder RepairOrder?        @relation(fields: [roId], references: [id], onDelete: SetNull)
+  lines       VendorInvoiceLine[]
+
+  @@index([status], map: "idx_vendor_invoices_status")
+  @@index([invoiceNumber], map: "idx_vendor_invoices_invoice_number")
+  @@index([poNumber], map: "idx_vendor_invoices_po_number")
+  @@index([roId], map: "idx_vendor_invoices_ro_id")
+  @@map("vendor_invoices")
+}
+
+model VendorInvoiceLine {
+  id              Int      @id @default(autoincrement())
+  vendorInvoiceId Int      @map("vendor_invoice_id")
+  lineNumber      Int      @default(1) @map("line_number")
+  partNumber      String   @map("part_number") @db.VarChar(100)
+  description     String?
+  quantity        Int      @default(1)
+  unitCost        Decimal  @default(0) @map("unit_cost") @db.Decimal(10, 2)
+  lineTotal       Decimal  @default(0) @map("line_total") @db.Decimal(10, 2)
+  matchedRoPartId Int?     @map("matched_ro_part_id")
+  matchConfidence String?  @map("match_confidence") @db.VarChar(50)
+  isIncluded      Boolean  @default(true) @map("is_included")
+  postedAt        DateTime? @map("posted_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  vendorInvoice VendorInvoice @relation(fields: [vendorInvoiceId], references: [id], onDelete: Cascade)
+  matchedRoPart RoPart?       @relation(fields: [matchedRoPartId], references: [id], onDelete: SetNull)
+
+  @@index([vendorInvoiceId], map: "idx_vendor_invoice_lines_vendor_invoice_id")
+  @@index([partNumber], map: "idx_vendor_invoice_lines_part_number")
+  @@index([matchedRoPartId], map: "idx_vendor_invoice_lines_matched_ro_part_id")
+  @@map("vendor_invoice_lines")
 }

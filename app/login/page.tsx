@@ -14,9 +14,11 @@ export default function LoginPage() {
     <div className="page-stack">
       <section className="hero">
         <div>
-          <p className="eyebrow">Role-based access shell</p>
-          <h2>Prepare secure entry for managers, estimators, parts, and technicians.</h2>
+          <p className="eyebrow">Role-based access</p>
+          <h2>Sign in to the Body Shop Inventory Portal.</h2>
           <p>
+            Sign in with one of the seeded shop accounts. Passwords are checked against the hashed
+            values stored in PostgreSQL.
             The database now stores hashed passwords and roles. This screen is the visual shell for
             the NextAuth credentials flow that can be wired in next.
             Sign in with one of the seeded shop accounts. Passwords are checked against the

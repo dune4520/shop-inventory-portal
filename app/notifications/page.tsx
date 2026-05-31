@@ -2,6 +2,7 @@ import { NotificationType, UserRole } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import Link from "next/link";
 import { authOptions } from "@/lib/auth";
+import { formatDateTime } from "@/lib/formatDate";
 import { prisma } from "@/lib/prisma";
 import { markMyNotificationsRead, markNotificationRead } from "./actions";
 
@@ -146,7 +147,7 @@ export default async function NotificationsPage({
                 <h3>{notification.title}</h3>
                 <p className="section-copy">{notification.message}</p>
                 <p className="metric-note">
-                  {notification.createdAt.toLocaleString()} / Target{" "}
+                  {formatDateTime(notification.createdAt)} / Target{" "}
                   {notification.targetRole ?? notification.recipientEmail ?? "unknown"}
                 </p>
               </div>

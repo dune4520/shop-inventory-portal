@@ -65,6 +65,9 @@ export default async function DashboardPage() {
           <p className="eyebrow">Production manager command center</p>
           <h2>Track inventory, repair orders, and profit leakage in one place.</h2>
           <p>
+            The database foundation, owner login, and operating screens are connected: inventory
+            lookup, RO allocation, technician scanning flow, vendor receiving, and supplement
+            leakage visibility.
             This starter app connects the database foundation to the first operating screens:
             The database foundation, owner login, and first operating screens are now connected:
             inventory lookup, RO allocation, technician scanning flow, and supplement leakage
@@ -78,59 +81,16 @@ export default async function DashboardPage() {
           <Link className="button secondary" href="/repair-orders">
             Open RO Queue
           </Link>
+          <Link className="button secondary" href="/receiving">
+            Vendor Receiving
+          </Link>
           <Link className="button secondary" href="/leakage">
             Track Leakage
           </Link>
         </div>
       </section>
 
-      <section className="metric-grid" aria-label="Shop metrics">
-        {metrics.map((metric) => (
-          <article className={metric.className} key={metric.label}>
-            <p className="metric-label">{metric.label}</p>
-            <p className="metric-value">{metric.value}</p>
-            <p className="metric-note">{metric.note}</p>
-          </article>
-        ))}
-      </section>
-
       <section className="content-grid">
-        <article className="card">
-          <h3>Pending allocation queue</h3>
-          <p className="section-copy">
-            These rows mirror the workflow in the database: imported EMS line items are matched
-            against stock, then approved by production or moved to ordering.
-          </p>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>RO</th>
-                  <th>Vehicle</th>
-                  <th>Part</th>
-                  <th>Status</th>
-                  <th>Leakage</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pendingAllocations.map((item) => (
-                  <tr key={`${item.ro}-${item.part}`}>
-                    <td>{item.ro}</td>
-                    <td>{item.vehicle}</td>
-                    <td>{item.part}</td>
-                    <td>
-                      <span className="badge warning">{item.status}</span>
-                    </td>
-                    <td>
-                      <span className="badge danger">{item.leakage}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </article>
-
         <aside className="card">
           <h3>Next build steps</h3>
           <p className="section-copy">
@@ -160,9 +120,9 @@ export default async function DashboardPage() {
               View Login Shell
           <h3>System status</h3>
           <p className="section-copy">
-            Authentication is active. The next setup work is enforcing role-based access on each
-            dashboard and replacing this starter display data with live Prisma queries from your
-            PostgreSQL inventory and repair-order tables.
+            Authentication is active. Role-based access is enforced on each dashboard and API
+            route. Use the navigation menu to reach inventory, ordering, receiving, production,
+            invoicing, and user management modules.
           </p>
           {signedInUser ? (
             <p className="metric-note">

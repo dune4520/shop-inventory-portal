@@ -22,6 +22,9 @@ pnpm-debug.log*
 .env
 .env*.local
 
+# uploaded vendor invoice files
+/data/receiving
+
 # vercel
 .vercel
 
