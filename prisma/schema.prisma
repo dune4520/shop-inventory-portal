@@ -162,6 +162,9 @@ model RoPart {
   repairOrder         RepairOrder          @relation(fields: [roId], references: [id], onDelete: Cascade)
   invoiceLines        InvoiceLine[]
   vendorInvoiceLines  VendorInvoiceLine[]
+  repairOrder RepairOrder @relation(fields: [roId], references: [id], onDelete: Cascade)
+  repairOrder  RepairOrder   @relation(fields: [roId], references: [id], onDelete: Cascade)
+  invoiceLines InvoiceLine[]
 
   @@index([roId, partNumber], map: "idx_ro_parts_lookup")
   @@index([partNumber], map: "idx_ro_parts_part_number")

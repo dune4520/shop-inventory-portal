@@ -84,6 +84,19 @@ The `/users` page can create users, update names/roles, activate/deactivate user
 ### Inventory performance
 
 The inventory table is indexed on `part_number` and `vin_prefix` so large part catalogs can be searched quickly by barcode, part number, or vehicle prefix.
+Owners can create additional staff accounts at `/users`. Supported staff roles are:
+
+- `OWNER`
+- `PRODUCTION_MANAGER`
+- `PARTS_MANAGER`
+- `ESTIMATOR`
+- `TECHNICIAN`
+
+The `/users` page can create users, update names/roles, activate/deactivate users, and reset passwords.
+
+### Inventory performance
+
+The inventory table is indexed on `part_number` and `vin_prefix` so large part catalogs can be searched quickly by barcode, part number, or vehicle prefix.
 
 ### Part enrichment framework
 
