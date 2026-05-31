@@ -16,6 +16,7 @@ const navigation = [
   { href: "/inventory", label: "Inventory" },
   { href: "/repair-orders", label: "Repair Orders" },
   { href: "/ordering", label: "Ordering" },
+  { href: "/receiving", label: "Receiving" },
   { href: "/leakage", label: "Leakage" },
   { href: "/invoicing", label: "Invoicing" },
   { href: "/ems", label: "CCC EMS" },

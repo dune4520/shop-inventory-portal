@@ -203,6 +203,30 @@ Notifications are created for:
 
 Users can mark individual notifications read or mark all of their notifications read.
 
+## Vendor receiving and OCR
+
+The `/receiving` page lets parts managers upload vendor invoice photos or PDFs, run OCR extraction, review parsed line items, and safely post received parts into inventory.
+
+Workflow:
+
+1. Upload a PDF, JPG, or PNG vendor invoice (optional repair order link improves RO part matching).
+2. OCR extracts vendor name, invoice number, PO number, and line items.
+3. Review and correct part numbers, quantities, costs, and RO part matches.
+4. Approve to increment `inventory.quantity_on_hand`, update part cost when provided, and mark matched RO parts as `Arrived`.
+
+Database tables:
+
+- `vendor_invoices`
+- `vendor_invoice_lines`
+
+Uploaded source files are stored locally under `data/receiving/` and are ignored by git.
+
+Dependencies used for OCR:
+
+- `tesseract.js` for image OCR
+- `pdf-parse` for PDF text extraction
+- `sharp` for image preprocessing
+
 ## Invoicing and QuickBooks
 
 The `/invoicing` page creates local invoice snapshots from repair order parts and syncs them to QuickBooks.

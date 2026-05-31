@@ -518,6 +518,71 @@ th {
   padding: 1rem;
 }
 
+.receiving-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.receiving-card {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.receiving-card-header {
+  align-items: start;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.receiving-review-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 1rem;
+}
+
+.receiving-line-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.receiving-line-card {
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.85rem;
+}
+
+.receiving-line-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.checkbox-field {
+  align-items: center;
+  display: flex;
+  gap: 0.45rem;
+  padding-top: 1.65rem;
+}
+
+.ocr-preview {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85rem;
+  max-height: 24rem;
+  overflow: auto;
+  padding: 1rem;
+  white-space: pre-wrap;
+}
+
 .user-row-form {
   align-items: center;
   display: grid;
@@ -579,8 +644,6 @@ th {
   padding: 1rem;
 }
 
-.scan-box {
-  display: grid;
 .mobile-form {
   display: grid;
   gap: 0.85rem;
@@ -647,14 +710,15 @@ th {
 
   .hero,
   .content-grid,
-  .metric-grid {
   .metric-grid,
   .filter-grid,
   .inventory-form-grid,
   .inventory-row-form,
   .compact-form-grid,
   .part-row,
-  .ordering-form-grid {
+  .ordering-form-grid,
+  .receiving-review-grid,
+  .receiving-line-grid {
     grid-template-columns: 1fr;
   }
 

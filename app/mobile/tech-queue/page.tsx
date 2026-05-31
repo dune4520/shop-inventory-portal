@@ -1,17 +1,3 @@
-const queueItems = [
-  {
-    ro: "RO-10482",
-    task: "Scan clips and fasteners pulled for front bumper",
-    vehicle: "Tesla Model Y"
-  },
-  {
-    ro: "RO-10503",
-    task: "Attach high-voltage warning labels to RO",
-    vehicle: "Lucid Air"
-  }
-];
-
-export default function TechQueuePage() {
 import { RepairOrderStatus, RoPartStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { markPartPhysicallyUsed, recordTechnicianPartUse } from "./actions";
@@ -139,9 +125,6 @@ export default async function TechQueuePage() {
         </article>
 
         <article className="card">
-          <h3>Assigned queue</h3>
-          <p className="section-copy">
-            The future live version will pull active assignments and RO choices from PostgreSQL.
           <h3>Active repair order queue</h3>
           <p className="section-copy">
             These active jobs are available for technician part usage. Financial metrics remain on
@@ -153,15 +136,6 @@ export default async function TechQueuePage() {
                 <tr>
                   <th>RO</th>
                   <th>Vehicle</th>
-                  <th>Task</th>
-                </tr>
-              </thead>
-              <tbody>
-                {queueItems.map((item) => (
-                  <tr key={item.ro}>
-                    <td>{item.ro}</td>
-                    <td>{item.vehicle}</td>
-                    <td>{item.task}</td>
                   <th>VIN</th>
                   <th>Recent parts</th>
                 </tr>

@@ -6,11 +6,9 @@
     "predev": "prisma generate",
     "dev": "next dev",
     "dev:network": "next dev -H 0.0.0.0",
-    "prebuild": "prisma generate && node scripts/clean-legacy-pages.mjs",
-    "build": "next build --experimental-app-only",
-    "prestart": "prisma generate",
     "prebuild": "prisma generate",
     "build": "next build",
+    "prestart": "prisma generate",
     "start": "next start",
     "start:network": "next start -H 0.0.0.0",
     "lint": "eslint",
@@ -35,10 +33,12 @@
     "next": "15.5.18",
     "next-auth": "^4.24.14",
     "node-quickbooks": "^2.0.50",
+    "pdf-parse": "^2.4.5",
     "pg": "^8.20.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "sharp": "^0.34.5"
+    "sharp": "^0.34.5",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "latest",

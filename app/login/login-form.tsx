@@ -30,7 +30,7 @@ export function LoginForm() {
       return;
     }
 
-    router.push(searchParams.get("callbackUrl") ?? "/account");
+    router.push(searchParams?.get("callbackUrl") ?? "/account");
     router.refresh();
   }
 

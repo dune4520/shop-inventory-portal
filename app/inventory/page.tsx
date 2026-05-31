@@ -1,34 +1,3 @@
-const inventoryRows = [
-  {
-    partNumber: "EV-CLIP-001",
-    description: "EV bumper retaining clip",
-    manufacturer: "Generic",
-    bin: "A1",
-    onHand: 25,
-    reorderPoint: 10,
-    price: "$4.75"
-  },
-  {
-    partNumber: "TES-SEAL-122",
-    description: "Structural adhesive cartridge",
-    manufacturer: "Tesla",
-    bin: "C4",
-    onHand: 6,
-    reorderPoint: 8,
-    price: "$86.20"
-  },
-  {
-    partNumber: "RIV-BRKT-778",
-    description: "Front reinforcement bracket",
-    manufacturer: "Rivian",
-    bin: "B2",
-    onHand: 0,
-    reorderPoint: 2,
-    price: "$326.40"
-  }
-];
-
-export default function InventoryPage() {
 import type { Prisma } from "@prisma/client";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -143,11 +112,6 @@ export default async function InventoryPage({
         </div>
       </section>
 
-      <section className="card">
-        <h3>Starter inventory records</h3>
-        <p className="section-copy">
-          This page is currently wired with starter display data. The next step is replacing these
-          rows with Prisma reads from the PostgreSQL inventory table.
       <section className="metric-grid" aria-label="Inventory metrics">
         <article className="card">
           <p className="metric-label">Total Parts</p>
@@ -296,31 +260,6 @@ export default async function InventoryPage({
             <thead>
               <tr>
                 <th>Part Number</th>
-                <th>Description</th>
-                <th>Manufacturer</th>
-                <th>Bin</th>
-                <th>On Hand</th>
-                <th>Reorder</th>
-                <th>CCC List</th>
-              </tr>
-            </thead>
-            <tbody>
-              {inventoryRows.map((item) => {
-                const isLow = item.onHand <= item.reorderPoint;
-
-                return (
-                  <tr key={item.partNumber}>
-                    <td>{item.partNumber}</td>
-                    <td>{item.description}</td>
-                    <td>{item.manufacturer}</td>
-                    <td>{item.bin}</td>
-                    <td>
-                      <span className={`badge ${isLow ? "danger" : "success"}`}>
-                        {item.onHand}
-                      </span>
-                    </td>
-                    <td>{item.reorderPoint}</td>
-                    <td>{item.price}</td>
                 <th>Category</th>
                 <th>VIN Prefix</th>
                 <th>Bin</th>
