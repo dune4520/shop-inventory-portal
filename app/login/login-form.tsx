@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [email, setEmail] = useState("owner@yourshop.com");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -35,7 +35,7 @@ export function LoginForm() {
   }
 
   return (
-    <form className="card form" onSubmit={handleSubmit}>
+    <form className="card form" onSubmit={handleSubmit} suppressHydrationWarning>
       <h3>Sign in</h3>
       <div className="field">
         <label htmlFor="email">Email</label>
@@ -46,6 +46,7 @@ export function LoginForm() {
           onChange={(event) => setEmail(event.target.value)}
           placeholder="owner@yourshop.com"
           required
+          suppressHydrationWarning
           type="email"
           value={email}
         />
@@ -59,6 +60,7 @@ export function LoginForm() {
           onChange={(event) => setPassword(event.target.value)}
           placeholder="Password"
           required
+          suppressHydrationWarning
           type="password"
           value={password}
         />

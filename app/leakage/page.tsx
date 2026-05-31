@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import Link from "next/link";
+import { formatDate } from "@/lib/formatDate";
 import { prisma } from "@/lib/prisma";
 import { recordLeakageRecovery } from "./actions";
 
@@ -285,7 +286,7 @@ export default async function LeakagePage({
                     {order.leakageLogs.map((log) => (
                       <div className="leakage-log-entry" key={log.id}>
                         <strong>{formatCurrency(log.recoveredAmount)}</strong>
-                        <span>{new Date(log.loggedAt).toLocaleDateString()}</span>
+                        <span>{formatDate(new Date(log.loggedAt))}</span>
                         {log.notes ? <p>{log.notes}</p> : null}
                       </div>
                     ))}

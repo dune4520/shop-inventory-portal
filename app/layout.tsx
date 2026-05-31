@@ -13,15 +13,12 @@ const navigation = [
   { href: "/repair-orders", label: "Repair Orders" },
   { href: "/mobile/tech-queue", label: "Tech Mobile Queue" },
   { href: "/production", label: "Production" },
-  { href: "/inventory", label: "Inventory" },
-  { href: "/repair-orders", label: "Repair Orders" },
   { href: "/ordering", label: "Ordering" },
   { href: "/receiving", label: "Receiving" },
   { href: "/leakage", label: "Leakage" },
   { href: "/invoicing", label: "Invoicing" },
   { href: "/ems", label: "CCC EMS" },
   { href: "/notifications", label: "Notifications" },
-  { href: "/mobile/tech-queue", label: "Tech Mobile Queue" },
   { href: "/users", label: "Users" },
   { href: "/account", label: "Account" },
   { href: "/login", label: "Login" }
@@ -33,8 +30,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body>
+    <html lang="en" suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <div className="shell">
           <aside className="sidebar" aria-label="Primary navigation">
             <div className="brand">

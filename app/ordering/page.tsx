@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { RoPartStatus } from "@prisma/client";
 import Link from "next/link";
+import { formatDate } from "@/lib/formatDate";
 import { prisma } from "@/lib/prisma";
 import { markOrderingQueueItem, updateOrderingQueueItem } from "./actions";
 
@@ -45,10 +46,6 @@ function formatCurrency(value: Prisma.Decimal | number) {
 
 function dateInputValue(value: Date | null) {
   return value ? value.toISOString().slice(0, 10) : "";
-}
-
-function formatDate(value: Date | null) {
-  return value ? value.toLocaleDateString() : "No ETA";
 }
 
 function isPastDue(value: Date | null) {
@@ -274,7 +271,7 @@ export default async function OrderingPage({
                   <span className={`badge ${part.isDelayed ? "danger" : "success"}`}>
                     {part.isDelayed || isPastDue(part.estimatedDelivery) ? "Delayed" : "On Track"}
                   </span>
-                  <span className="badge">{formatDate(part.estimatedDelivery)}</span>
+                  <span className="badge">{formatDate(part.estimatedDelivery, "No ETA")}</span>
                 </div>
               </div>
 

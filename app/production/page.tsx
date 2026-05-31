@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { RoPartStatus } from "@prisma/client";
 import Link from "next/link";
+import { formatDateTime } from "@/lib/formatDate";
 import { prisma } from "@/lib/prisma";
 import { approveStockAllocation, rejectStockAllocation } from "./actions";
 
@@ -315,7 +316,7 @@ export default async function ProductionQueuePage({
                     </span>
                   </td>
                   <td>{part.quantityAllocated}</td>
-                  <td>{part.updatedAt.toLocaleString()}</td>
+                  <td>{formatDateTime(part.updatedAt)}</td>
                 </tr>
               ))}
             </tbody>
