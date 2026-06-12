@@ -11,7 +11,7 @@ import {
 } from "@/lib/mobileScanner";
 
 /** Change when scanner UX updates — visible on phone to confirm deploy. */
-export const SCANNER_BUILD_LABEL = "http-photo-v5";
+export const SCANNER_BUILD_LABEL = "http-photo-v6";
 
 type InventorySuggestion = {
   description: string | null;

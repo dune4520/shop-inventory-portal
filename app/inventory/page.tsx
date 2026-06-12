@@ -187,7 +187,9 @@ export default async function InventoryPage({
         <h3>Add or update a part</h3>
         <p className="section-copy">
           If the part number already exists, this form updates that inventory record. Prices are
-          stored as cost and CCC list values for future leakage and invoicing calculations.
+          stored as cost and CCC list values for future leakage and invoicing calculations.{" "}
+          <Link href="/inventory/stock-intake">Use stock intake</Link> to scan parts with photos and
+          quantities without a repair order.
         </p>
         <form action={saveInventoryItem} className="inventory-form-grid">
           <div className="field">

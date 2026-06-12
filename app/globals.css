@@ -856,6 +856,10 @@ th {
   font-size: 0.85rem;
 }
 
+.scanner-stack {
+  grid-column: 1 / -1;
+}
+
 .scanner-controls {
   display: flex;
   flex-wrap: wrap;

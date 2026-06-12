@@ -1,6 +1,7 @@
 import type { Inventory } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { normalizePartNumber } from "@/lib/normalizePartNumber";
+import { persistPartImageLocally } from "@/services/partImageStore";
 
 export type PartEnrichment = {
   category?: string | null;
@@ -204,21 +205,128 @@ function absoluteUrl(candidate: string | null, baseUrl: string | null) {
 
 function extractMetaContent(html: string, property: string) {
   const escapedProperty = property.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const pattern = new RegExp(
-    `<meta[^>]+(?:property|name)=["']${escapedProperty}["'][^>]+content=["']([^"']+)["'][^>]*>`,
-    "i"
-  );
-  return cleanOptionalString(decodeHtml(pattern.exec(html)?.[1] ?? ""));
+  const patterns = [
+    new RegExp(
+      `<meta[^>]+(?:property|name)=["']${escapedProperty}["'][^>]+content=["']([^"']+)["'][^>]*>`,
+      "i"
+    ),
+    new RegExp(
+      `<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${escapedProperty}["'][^>]*>`,
+      "i"
+    )
+  ];
+
+  for (const pattern of patterns) {
+    const value = cleanOptionalString(decodeHtml(pattern.exec(html)?.[1] ?? ""));
+    if (value) {
+      return value;
+    }
+  }
+
+  return null;
 }
 
-async function fetchFirstOpenGraphImage(url: string | null) {
+function extractJsonLdProductImage(html: string, baseUrl: string | null) {
+  const scripts = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+
+  for (const match of scripts) {
+    try {
+      const parsed = JSON.parse(match[1] ?? "") as unknown;
+      const nodes = Array.isArray(parsed) ? parsed : [parsed];
+
+      for (const node of nodes) {
+        if (!node || typeof node !== "object") {
+          continue;
+        }
+
+        const record = node as Record<string, unknown>;
+        const image = record.image;
+
+        if (typeof image === "string") {
+          return absoluteUrl(image, baseUrl);
+        }
+
+        if (Array.isArray(image) && typeof image[0] === "string") {
+          return absoluteUrl(image[0], baseUrl);
+        }
+
+        if (image && typeof image === "object" && typeof (image as { url?: string }).url === "string") {
+          return absoluteUrl((image as { url: string }).url, baseUrl);
+        }
+      }
+    } catch {
+      // Ignore invalid JSON-LD blocks.
+    }
+  }
+
+  return null;
+}
+
+function extractInlineImagesFromHtml(html: string, baseUrl: string | null) {
+  const candidates = [
+    ...html.matchAll(/<img[^>]+(?:data-src|data-lazy-src|src)=["']([^"']+)["'][^>]*>/gi)
+  ]
+    .map((match) => absoluteUrl(decodeHtml(match[1] ?? ""), baseUrl))
+    .filter((value): value is string => Boolean(value));
+
+  return candidates.filter(
+    (url) =>
+      !url.includes("logo") &&
+      !url.includes("icon") &&
+      !url.endsWith(".svg") &&
+      !url.includes("pixel") &&
+      !url.includes("spacer")
+  );
+}
+
+function mergeEnrichmentResults(results: Array<PartEnrichment | null>): PartEnrichment | null {
+  const merged: PartEnrichment = {
+    sourceName: "merged-providers",
+    sourceUrl: null
+  };
+
+  for (const result of results) {
+    if (!result) {
+      continue;
+    }
+
+    if (!merged.description && result.description) {
+      merged.description = result.description;
+    }
+
+    if (!merged.imageUrl && result.imageUrl) {
+      merged.imageUrl = result.imageUrl;
+    }
+
+    if (!merged.manufacturer && result.manufacturer) {
+      merged.manufacturer = result.manufacturer;
+    }
+
+    if (!merged.category && result.category) {
+      merged.category = result.category;
+    }
+
+    if (!merged.vinPrefix && result.vinPrefix) {
+      merged.vinPrefix = result.vinPrefix;
+    }
+
+    if (!merged.sourceUrl && result.sourceUrl) {
+      merged.sourceUrl = result.sourceUrl;
+      merged.sourceName = result.sourceName;
+    }
+  }
+
+  return hasUsefulEnrichment(merged) ? merged : null;
+}
+
+async function fetchPageImages(url: string | null) {
   if (!url) {
     return null;
   }
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4500);
+    const timeout = setTimeout(() => controller.abort(), 8000);
     const response = await fetch(url, {
       cache: "no-store",
       headers: {
@@ -234,9 +342,12 @@ async function fetchFirstOpenGraphImage(url: string | null) {
     }
 
     const html = await response.text();
-    return absoluteUrl(
-      extractMetaContent(html, "og:image") ?? extractMetaContent(html, "twitter:image"),
-      url
+    return (
+      extractMetaContent(html, "og:image") ??
+      extractMetaContent(html, "twitter:image") ??
+      extractJsonLdProductImage(html, url) ??
+      extractInlineImagesFromHtml(html, url)[0] ??
+      null
     );
   } catch {
     return null;
@@ -245,7 +356,7 @@ async function fetchFirstOpenGraphImage(url: string | null) {
 
 async function fetchFirstAvailableOpenGraphImage(results: SearchResult[]) {
   for (const result of results) {
-    const imageUrl = await fetchFirstOpenGraphImage(result.url);
+    const imageUrl = await fetchPageImages(result.url);
 
     if (imageUrl) {
       return imageUrl;
@@ -253,6 +364,35 @@ async function fetchFirstAvailableOpenGraphImage(results: SearchResult[]) {
   }
 
   return null;
+}
+
+async function searchDedicatedPartImages(partNumber: string) {
+  const inferredManufacturer = inferManufacturerFromPartNumber(partNumber);
+  const url = new URL("https://html.duckduckgo.com/html/");
+  url.searchParams.set(
+    "q",
+    [partNumber, inferredManufacturer, "OEM auto part product photo"].filter(Boolean).join(" ")
+  );
+
+  try {
+    const response = await fetch(url, {
+      cache: "no-store",
+      headers: {
+        Accept: "text/html",
+        "User-Agent": browserUserAgent
+      }
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const html = await response.text();
+    const results = parseDuckDuckGoHtmlResults(html);
+    return fetchFirstAvailableOpenGraphImage(results.slice(0, 8));
+  } catch {
+    return null;
+  }
 }
 
 function parseDuckDuckGoHtmlResults(html: string) {
@@ -405,10 +545,11 @@ class DuckDuckGoHtmlSearchProvider implements PartEnrichmentProvider {
       const textForInference = [bestResult.title, bestResult.snippet, partNumber]
         .filter(Boolean)
         .join(" ");
-      const imageUrl = await fetchFirstAvailableOpenGraphImage(results);
+      const imageUrl = await fetchFirstAvailableOpenGraphImage(results.slice(0, 8));
+      const description = [bestResult.title, bestResult.snippet].filter(Boolean).join(" — ");
       const enrichment = {
         category: inferCategory(textForInference),
-        description: bestResult.title,
+        description,
         imageUrl,
         manufacturer:
           inferManufacturer(textForInference) ?? inferredManufacturer,
@@ -454,15 +595,36 @@ export async function lookupPartEnrichment(partNumber: string) {
     return null;
   }
 
-  for (const provider of providers) {
-    const enrichment = await provider.lookup(cleanNumber);
+  const providerResults = await Promise.all(
+    providers.map((provider) => provider.lookup(cleanNumber))
+  );
+  let merged = mergeEnrichmentResults(providerResults);
 
-    if (hasUsefulEnrichment(enrichment)) {
-      return enrichment;
+  if (!merged?.imageUrl) {
+    const dedicatedImage = await searchDedicatedPartImages(cleanNumber);
+
+    if (dedicatedImage) {
+      merged = merged ?? {
+        sourceName: "image-search",
+        sourceUrl: null
+      };
+      merged.imageUrl = dedicatedImage;
     }
   }
 
-  return null;
+  if (!merged || !hasUsefulEnrichment(merged)) {
+    return null;
+  }
+
+  if (merged.imageUrl) {
+    const localImage = await persistPartImageLocally(cleanNumber, merged.imageUrl);
+
+    if (localImage) {
+      merged.imageUrl = localImage;
+    }
+  }
+
+  return merged;
 }
 
 export async function enrichInventoryFields(
