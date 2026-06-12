@@ -1,10 +1,6 @@
-import { PrismaClient, UserRole } from "@prisma/client";
-import bcrypt from "bcrypt";
-
-const prisma = new PrismaClient();
 import "dotenv/config";
 
-import { PrismaClient, UserRole } from "@prisma/client";
+import { PrismaClient, RepairOrderStatus, UserRole } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcrypt";
 
@@ -59,6 +55,21 @@ const seedUsers: SeedUser[] = [
   }
 ];
 
+const seedRepairOrders = [
+  {
+    roNumber: "RO-10482",
+    customerName: "A. Martinez",
+    vin: "7SAYGDEE0PA123456",
+    vehicleYearMakeModel: "2024 Tesla Model Y"
+  },
+  {
+    roNumber: "RO-10491",
+    customerName: "B. Chen",
+    vin: "7FCTGAAL1PN123456",
+    vehicleYearMakeModel: "2023 Rivian R1T"
+  }
+];
+
 async function main() {
   for (const user of seedUsers) {
     const passwordHash = await bcrypt.hash(user.password, 12);
@@ -96,7 +107,25 @@ async function main() {
     update: {}
   });
 
-  console.log(`Seeded ${seedUsers.length} users and sample inventory.`);
+  for (const order of seedRepairOrders) {
+    await prisma.repairOrder.upsert({
+      where: { roNumber: order.roNumber },
+      create: {
+        ...order,
+        status: RepairOrderStatus.ACTIVE
+      },
+      update: {
+        customerName: order.customerName,
+        status: RepairOrderStatus.ACTIVE,
+        vehicleYearMakeModel: order.vehicleYearMakeModel,
+        vin: order.vin
+      }
+    });
+  }
+
+  console.log(
+    `Seeded ${seedUsers.length} users, ${seedRepairOrders.length} active repair orders, and sample inventory.`
+  );
 }
 
 main()

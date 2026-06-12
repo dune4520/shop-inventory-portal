@@ -1,5 +1,6 @@
 import type { Inventory } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { normalizePartNumber } from "@/lib/normalizePartNumber";
 
 export type PartEnrichment = {
   category?: string | null;
@@ -50,7 +51,7 @@ const browserUserAgent =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125 Safari/537.36";
 
 function cleanPartNumber(partNumber: string) {
-  return partNumber.trim();
+  return normalizePartNumber(partNumber);
 }
 
 function cleanOptionalString(value: unknown) {
@@ -219,6 +220,7 @@ async function fetchFirstOpenGraphImage(url: string | null) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 4500);
     const response = await fetch(url, {
+      cache: "no-store",
       headers: {
         Accept: "text/html",
         "User-Agent": browserUserAgent
@@ -282,10 +284,10 @@ class ConfiguredCatalogApiProvider implements PartEnrichmentProvider {
 
     try {
       const response = await fetch(url, {
+        cache: "no-store",
         headers: {
           Accept: "application/json"
-        },
-        next: { revalidate: 60 * 60 * 24 }
+        }
       });
 
       if (!response.ok) {
@@ -327,10 +329,10 @@ class PublicDuckDuckGoProvider implements PartEnrichmentProvider {
 
     try {
       const response = await fetch(url, {
+        cache: "no-store",
         headers: {
           Accept: "application/json"
-        },
-        next: { revalidate: 60 * 60 * 24 * 7 }
+        }
       });
 
       if (!response.ok) {
@@ -381,11 +383,11 @@ class DuckDuckGoHtmlSearchProvider implements PartEnrichmentProvider {
 
     try {
       const response = await fetch(url, {
+        cache: "no-store",
         headers: {
           Accept: "text/html",
           "User-Agent": browserUserAgent
-        },
-        next: { revalidate: 60 * 60 * 24 * 7 }
+        }
       });
 
       if (!response.ok) {

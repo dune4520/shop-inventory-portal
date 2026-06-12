@@ -1,7 +1,7 @@
 import { RepairOrderStatus, RoPartStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { markPartPhysicallyUsed, recordTechnicianPartUse } from "./actions";
-import { BarcodeScannerField } from "./barcode-scanner-field";
+import { markPartPhysicallyUsed } from "./actions";
+import { TechQueueForm } from "./tech-queue-form";
 
 export const dynamic = "force-dynamic";
 
@@ -68,8 +68,8 @@ export default async function TechQueuePage() {
           <p className="eyebrow">Technician mobile workflow</p>
           <h2>Scan a part, pick an RO, and record usage from the floor.</h2>
           <p>
-            On the shop LAN address (http), tap <strong>Take Photo of Barcode</strong> to scan with
-            your phone camera. Live in-browser scanning needs HTTPS.
+            Scan a part, review the internet lookup, then tap <strong>Record Used Part</strong> to
+            add it to inventory (if new) and attach it to the selected repair order.
           </p>
         </div>
       </section>
@@ -78,37 +78,10 @@ export default async function TechQueuePage() {
         <article className="mobile-preview">
           <div className="mobile-screen">
             <h3>Record part use</h3>
-            <form action={recordTechnicianPartUse} className="mobile-form">
-              <div className="field">
-                <label htmlFor="roId">Active repair order</label>
-                <select id="roId" name="roId" required>
-                  {activeRepairOrders.length === 0 ? (
-                    <option value="">No active repair orders</option>
-                  ) : null}
-                  {activeRepairOrders.map((order) => (
-                    <option key={order.id} value={order.id}>
-                      {order.roNumber} - {order.vehicleYearMakeModel ?? order.vin}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <BarcodeScannerField suggestions={inventorySuggestions} />
-              <div className="field">
-                <label htmlFor="description">Description override</label>
-                <input id="description" name="description" placeholder="Optional if part is in inventory" />
-              </div>
-              <div className="field">
-                <label htmlFor="quantityRequested">Quantity used</label>
-                <input defaultValue="1" id="quantityRequested" min="1" name="quantityRequested" type="number" />
-              </div>
-              <label className="checkbox-field" htmlFor="isInEms">
-                <input id="isInEms" name="isInEms" type="checkbox" />
-                Already listed on EMS estimate
-              </label>
-              <button className="button" disabled={activeRepairOrders.length === 0} type="submit">
-                Record Used Part
-              </button>
-            </form>
+            <TechQueueForm
+              activeRepairOrders={activeRepairOrders}
+              inventorySuggestions={inventorySuggestions}
+            />
           </div>
         </article>
 

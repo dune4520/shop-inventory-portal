@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Html5Qrcode } from "html5-qrcode";
 import { createPhotoPreviewUrl, decodeBarcodeFromPhoto } from "@/lib/decodeBarcodeFromPhoto";
+import { normalizePartNumber } from "@/lib/normalizePartNumber";
 import {
   buildScannerGuidance,
   getScannerEnvironment,
@@ -10,7 +11,7 @@ import {
 } from "@/lib/mobileScanner";
 
 /** Change when scanner UX updates — visible on phone to confirm deploy. */
-export const SCANNER_BUILD_LABEL = "http-photo-v4";
+export const SCANNER_BUILD_LABEL = "http-photo-v5";
 
 type InventorySuggestion = {
   description: string | null;
@@ -21,15 +22,20 @@ type InventorySuggestion = {
 type ScannerStatus = "idle" | "starting" | "scanning" | "found" | "error";
 
 export function BarcodeScannerField({
+  onPartNumberChange,
+  onPartNumberScanned,
+  partNumber,
   suggestions
 }: {
+  onPartNumberChange: (value: string) => void;
+  onPartNumberScanned?: (value: string) => void;
+  partNumber: string;
   suggestions: InventorySuggestion[];
 }) {
   const scannerRegionId = useId().replace(/:/g, "");
   const photoInputId = useId().replace(/:/g, "");
   const html5ScannerRef = useRef<Html5Qrcode | null>(null);
   const previewUrlRef = useRef<string | null>(null);
-  const [partNumber, setPartNumber] = useState("");
   const [status, setStatus] = useState<ScannerStatus>("idle");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [environment] = useState(() => getScannerEnvironment());
@@ -44,14 +50,17 @@ export function BarcodeScannerField({
   }
 
   function applyScanResult(scannedText: string, sourceLabel: string) {
-    const value = scannedText.trim();
+    const value = normalizePartNumber(scannedText);
     if (!value) {
+      setStatus("error");
+      setMessage("Barcode was read but the part number looked invalid. Type it manually below.");
       return;
     }
 
-    setPartNumber(value);
+    onPartNumberChange(value);
+    onPartNumberScanned?.(value);
     setStatus("found");
-    setMessage(`${sourceLabel}: ${value}. Review the form, then record the used part.`);
+    setMessage(`${sourceLabel}: ${value}. Looking up part details...`);
   }
 
   async function stopLiveScanner() {
@@ -205,7 +214,6 @@ export function BarcodeScannerField({
 
       <div className={scanBoxClassName}>
         {previewUrl ? (
-          // Preview uses a local blob URL from the phone camera.
           // eslint-disable-next-line @next/next/no-img-element
           <img alt="Captured barcode preview" className="scanner-preview" src={previewUrl} />
         ) : (
@@ -220,10 +228,6 @@ export function BarcodeScannerField({
             {status === "starting" ? "Reading Photo..." : "Take Photo of Barcode"}
           </label>
           {photoInput}
-          <p className="scanner-footnote">
-            Tip: fill the frame with one barcode label, hold steady, and use bright light. Or type
-            the part number manually below.
-          </p>
         </div>
       ) : (
         <div className="scanner-controls">
@@ -254,7 +258,7 @@ export function BarcodeScannerField({
           id="partNumber"
           list="inventory-part-suggestions"
           name="partNumber"
-          onChange={(event) => setPartNumber(event.target.value)}
+          onChange={(event) => onPartNumberChange(normalizePartNumber(event.target.value))}
           placeholder="Scan or type part number"
           required
           value={partNumber}
