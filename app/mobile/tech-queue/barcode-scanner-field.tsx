@@ -9,6 +9,9 @@ import {
   mapCameraError
 } from "@/lib/mobileScanner";
 
+/** Change when scanner UX updates — visible on phone to confirm deploy. */
+export const SCANNER_BUILD_LABEL = "http-photo-v3";
+
 type InventorySuggestion = {
   description: string | null;
   partNumber: string;
@@ -192,6 +195,8 @@ export function BarcodeScannerField({
 
   return (
     <div className="scanner-field">
+      <p className="scanner-build-label">Scanner build: {SCANNER_BUILD_LABEL}</p>
+
       {environment.insecureHttp ? (
         <p className="scanner-guidance warning">
           <strong>HTTP mode:</strong> live in-browser camera is blocked by Safari and Chrome on{" "}

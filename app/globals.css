@@ -711,6 +711,14 @@ th {
   width: 100%;
 }
 
+.scanner-build-label {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
 .scanner-photo-input {
   border: 0;
   clip: rect(0 0 0 0);
