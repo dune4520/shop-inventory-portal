@@ -23,7 +23,7 @@ export function BarcodeScannerField({
   suggestions: InventorySuggestion[];
 }) {
   const scannerRegionId = useId().replace(/:/g, "");
-  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const photoInputId = useId().replace(/:/g, "");
   const html5ScannerRef = useRef<Html5Qrcode | null>(null);
   const [partNumber, setPartNumber] = useState("");
   const [status, setStatus] = useState<ScannerStatus>("idle");
@@ -179,19 +179,32 @@ export function BarcodeScannerField({
     };
   }, []);
 
+  const photoInput = (
+    <input
+      accept="image/*"
+      capture="environment"
+      className="scanner-photo-input"
+      id={photoInputId}
+      onChange={(event) => void handlePhotoSelected(event)}
+      type="file"
+    />
+  );
+
   return (
     <div className="scanner-field">
       {environment.insecureHttp ? (
         <p className="scanner-guidance warning">
-          Live camera scanning is blocked on <strong>http://{environment.hostLabel}</strong>. Use{" "}
-          <strong>Scan from Photo</strong> below until IT enables HTTPS.
+          <strong>HTTP mode:</strong> live in-browser camera is blocked by Safari and Chrome on{" "}
+          <strong>http://{environment.hostLabel}</strong>. Use{" "}
+          <strong>Take Photo of Barcode</strong> below — it opens your phone camera app and does
+          not need HTTPS.
         </p>
       ) : null}
 
-      {environment.showSafariHint ? (
+      {environment.showSafariHint && !environment.insecureHttp ? (
         <p className="scanner-guidance">
-          iPhone tip: live camera scanning is most reliable in <strong>Safari</strong>. Scan from
-          Photo works in Chrome and Edge too.
+          iPhone tip: live camera scanning is most reliable in <strong>Safari</strong>. Take Photo
+          of Barcode also works in Chrome and Edge.
         </p>
       ) : null}
 
@@ -200,34 +213,38 @@ export function BarcodeScannerField({
         <span>{message}</span>
       </div>
 
-      <div className="scanner-controls">
-        <button
-          className="button"
-          disabled={!environment.canUseLiveCamera && status !== "scanning"}
-          onClick={() => void startLiveScanner()}
-          type="button"
-        >
-          {status === "scanning" || status === "starting" ? "Restart Live Camera" : "Start Live Camera"}
-        </button>
-        <button className="button secondary" onClick={() => void stopLiveScanner()} type="button">
-          Stop Camera
-        </button>
-        <button
-          className="button secondary"
-          onClick={() => photoInputRef.current?.click()}
-          type="button"
-        >
-          Scan from Photo
-        </button>
-        <input
-          accept="image/*"
-          capture="environment"
-          className="scanner-photo-input"
-          onChange={(event) => void handlePhotoSelected(event)}
-          ref={photoInputRef}
-          type="file"
-        />
-      </div>
+      {environment.insecureHttp ? (
+        <div className="scanner-controls scanner-controls-primary">
+          <label className="button scanner-photo-label" htmlFor={photoInputId}>
+            Take Photo of Barcode
+          </label>
+          {photoInput}
+          <p className="scanner-footnote">
+            Or type the part number manually in the field below. HTTPS is only needed for live
+            in-browser scanning.
+          </p>
+        </div>
+      ) : (
+        <div className="scanner-controls">
+          <button
+            className="button"
+            disabled={!environment.canUseLiveCamera && status !== "scanning"}
+            onClick={() => void startLiveScanner()}
+            type="button"
+          >
+            {status === "scanning" || status === "starting"
+              ? "Restart Live Camera"
+              : "Start Live Camera"}
+          </button>
+          <button className="button secondary" onClick={() => void stopLiveScanner()} type="button">
+            Stop Camera
+          </button>
+          <label className="button secondary scanner-photo-label" htmlFor={photoInputId}>
+            Take Photo of Barcode
+          </label>
+          {photoInput}
+        </div>
+      )}
 
       <div className="field">
         <label htmlFor="partNumber">Part number / barcode</label>

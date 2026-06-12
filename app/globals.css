@@ -712,7 +712,34 @@ th {
 }
 
 .scanner-photo-input {
-  display: none;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.scanner-photo-label {
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  text-align: center;
+}
+
+.scanner-controls-primary {
+  flex-direction: column;
+}
+
+.scanner-footnote {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  margin: 0;
 }
 
 .scanner-controls {

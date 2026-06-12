@@ -68,8 +68,8 @@ export default async function TechQueuePage() {
           <p className="eyebrow">Technician mobile workflow</p>
           <h2>Scan a part, pick an RO, and record usage from the floor.</h2>
           <p>
-            This page records physical part usage against active repair orders. Use live camera
-            scanning on HTTPS, or Scan from Photo when you are on the shop LAN address.
+            On the shop LAN address (http), tap <strong>Take Photo of Barcode</strong> to scan with
+            your phone camera. Live in-browser scanning needs HTTPS.
           </p>
         </div>
       </section>
