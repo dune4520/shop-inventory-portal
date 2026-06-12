@@ -644,8 +644,6 @@ th {
   padding: 1rem;
 }
 
-.scan-box {
-  display: grid;
 .mobile-form {
   display: grid;
   gap: 0.85rem;
@@ -657,17 +655,18 @@ th {
   gap: 0.85rem;
 }
 
-.scan-box {
-  display: grid;
-.mobile-form {
-  display: grid;
-  gap: 0.85rem;
-  margin-top: 1rem;
+.scanner-guidance {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  margin: 0;
+  padding: 0.75rem;
 }
 
-.scanner-field {
-  display: grid;
-  gap: 0.85rem;
+.scanner-guidance.warning {
+  background: #fffaf0;
+  border-color: rgba(170, 91, 0, 0.28);
 }
 
 .scan-box {
@@ -686,6 +685,7 @@ th {
   color: var(--muted);
   font-size: 0.85rem;
   font-weight: 600;
+  padding: 0 0.75rem 0.75rem;
 }
 
 .scanner-box {
@@ -699,13 +699,20 @@ th {
   border-color: var(--success);
 }
 
-.scanner-video {
-  background: #0f172a;
+.scanner-region {
+  min-height: 12rem;
+  width: 100%;
+}
+
+.scanner-region video {
   border-radius: 0.8rem;
   max-height: 18rem;
-  min-height: 10rem;
   object-fit: cover;
   width: 100%;
+}
+
+.scanner-photo-input {
+  display: none;
 }
 
 .scanner-controls {
@@ -725,7 +732,6 @@ th {
 
   .hero,
   .content-grid,
-  .metric-grid {
   .metric-grid,
   .filter-grid,
   .inventory-form-grid,

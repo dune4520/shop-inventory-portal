@@ -36,10 +36,6 @@ function formatDateInput(value: Date | null) {
   return value ? value.toISOString().slice(0, 10) : "";
 }
 
-function formatDate(value: Date | null) {
-  return value ? value.toLocaleDateString() : "—";
-}
-
 function messageForParams(params: {
   error?: string;
   posted?: string;

@@ -30,10 +30,6 @@ function statusBadgeClass(status: VendorInvoiceStatus) {
   return "warning";
 }
 
-function formatDate(value: Date | null) {
-  return value ? value.toLocaleDateString() : "—";
-}
-
 export default async function ReceivingPage({
   searchParams
 }: {
