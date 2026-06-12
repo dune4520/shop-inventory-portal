@@ -16,10 +16,6 @@ export default async function DashboardPage() {
             The database foundation, owner login, and operating screens are connected: inventory
             lookup, RO allocation, technician scanning flow, vendor receiving, and supplement
             leakage visibility.
-            This starter app connects the database foundation to the first operating screens:
-            The database foundation, owner login, and first operating screens are now connected:
-            inventory lookup, RO allocation, technician scanning flow, and supplement leakage
-            visibility.
           </p>
         </div>
         <div className="button-row">

@@ -2,6 +2,7 @@ export type ScannerEnvironment = {
   canUseLiveCamera: boolean;
   hostLabel: string;
   insecureHttp: boolean;
+  isIos: boolean;
   iosNonSafari: boolean;
   showSafariHint: boolean;
 };
@@ -34,12 +35,15 @@ export function getScannerEnvironment(): ScannerEnvironment {
     window.isSecureContext &&
     Boolean(navigator.mediaDevices?.getUserMedia);
 
+  const isIos = isIosDevice();
+
   return {
     canUseLiveCamera,
     hostLabel: typeof window !== "undefined" ? window.location.host : "this site",
     insecureHttp,
+    isIos,
     iosNonSafari: isIosNonSafari(),
-    showSafariHint: isIosNonSafari()
+    showSafariHint: isIos && (isIosNonSafari() || insecureHttp)
   };
 }
 
@@ -76,12 +80,12 @@ export function mapCameraError(error: unknown) {
 
 export function buildScannerGuidance(environment: ScannerEnvironment) {
   if (environment.insecureHttp) {
-    return `Live camera scanning requires HTTPS. You are on http://${environment.hostLabel}, so use Scan from Photo below or switch to an https:// address when IT enables it.`;
+    return `You are on http://${environment.hostLabel}. Tap Take Photo of Barcode below — that opens your phone camera without HTTPS. Live in-browser camera needs https:// later.`;
   }
 
   if (environment.showSafariHint) {
-    return "On iPhone, live camera scanning works most reliably in Safari. Scan from Photo also works in Chrome and Edge.";
+    return "On iPhone, live camera scanning works most reliably in Safari. Take Photo of Barcode also works in Chrome and Edge.";
   }
 
-  return "Tap Start Live Camera to scan in the browser, or use Scan from Photo if the live camera fails.";
+  return "Tap Start Live Camera to scan in the browser, or use Take Photo of Barcode if the live camera fails.";
 }
