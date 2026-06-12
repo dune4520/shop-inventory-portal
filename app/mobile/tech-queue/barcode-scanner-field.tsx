@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { BrowserMultiFormatReader, type IScannerControls } from "@zxing/browser";
+import { useEffect, useId, useRef, useState } from "react";
+import { BrowserMultiFormatReader } from "@zxing/browser";
+import { Html5Qrcode } from "html5-qrcode";
+import {
+  buildScannerGuidance,
+  getScannerEnvironment,
+  mapCameraError
+} from "@/lib/mobileScanner";
 
 type InventorySuggestion = {
   description: string | null;
@@ -16,106 +22,211 @@ export function BarcodeScannerField({
 }: {
   suggestions: InventorySuggestion[];
 }) {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const controlsRef = useRef<IScannerControls | null>(null);
+  const scannerRegionId = useId().replace(/:/g, "");
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const html5ScannerRef = useRef<Html5Qrcode | null>(null);
   const [partNumber, setPartNumber] = useState("");
   const [status, setStatus] = useState<ScannerStatus>("idle");
-  const [message, setMessage] = useState(
-    "Tap Start Camera to scan a barcode, or type the part number manually."
-  );
+  const [environment] = useState(() => getScannerEnvironment());
+  const [message, setMessage] = useState(() => buildScannerGuidance(getScannerEnvironment()));
 
-  function stopScanner() {
-    controlsRef.current?.stop();
-    controlsRef.current = null;
-    setStatus((current) => (current === "found" ? "found" : "idle"));
+  function applyScanResult(scannedText: string, sourceLabel: string) {
+    const value = scannedText.trim();
+    if (!value) {
+      return;
+    }
+
+    setPartNumber(value);
+    setStatus("found");
+    setMessage(`${sourceLabel}: ${value}. Review the form, then record the used part.`);
   }
 
-  async function startScanner() {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setStatus("error");
-      setMessage("Camera access is not available in this browser.");
+  async function stopLiveScanner() {
+    const scanner = html5ScannerRef.current;
+    if (!scanner) {
       return;
     }
 
-    if (!window.isSecureContext) {
+    try {
+      if (scanner.isScanning) {
+        await scanner.stop();
+      }
+      await scanner.clear();
+    } catch {
+      // Scanner may already be stopped during unmount.
+    } finally {
+      html5ScannerRef.current = null;
+      setStatus((current) => (current === "found" ? "found" : "idle"));
+    }
+  }
+
+  async function startLiveScanner() {
+    if (!environment.canUseLiveCamera) {
       setStatus("error");
-      setMessage("Camera scanning requires HTTPS or localhost.");
+      setMessage(buildScannerGuidance(environment));
       return;
     }
 
-    stopScanner();
+    await stopLiveScanner();
     setStatus("starting");
     setMessage("Requesting camera permission...");
 
-    const reader = new BrowserMultiFormatReader(undefined, {
-      delayBetweenScanAttempts: 250,
-      delayBetweenScanSuccess: 750
+    const scanner = new Html5Qrcode(scannerRegionId, {
+      verbose: false
     });
+    html5ScannerRef.current = scanner;
 
     try {
-      const controls = await reader.decodeFromConstraints(
+      await scanner.start(
         {
-          audio: false,
-          video: {
-            facingMode: { ideal: "environment" },
-            height: { ideal: 720 },
-            width: { ideal: 1280 }
+          facingMode: { ideal: "environment" }
+        },
+        {
+          aspectRatio: 1.777778,
+          disableFlip: false,
+          fps: 10,
+          qrbox: (viewfinderWidth, viewfinderHeight) => {
+            const width = Math.min(viewfinderWidth * 0.85, 320);
+            const height = Math.min(viewfinderHeight * 0.45, 180);
+            return {
+              height: Math.max(Math.floor(height), 120),
+              width: Math.max(Math.floor(width), 220)
+            };
           }
         },
-        videoRef.current ?? undefined,
-        (result, error, scanControls) => {
-          if (result) {
-            const scannedText = result.getText().trim();
-            setPartNumber(scannedText);
-            setStatus("found");
-            setMessage(`Scanned ${scannedText}. Review the form, then record the used part.`);
-            scanControls.stop();
-            controlsRef.current = null;
-            return;
-          }
-
-          if (error && error.name !== "NotFoundException") {
-            setStatus("scanning");
-            setMessage("Camera is active. Hold the barcode steady inside the frame.");
-          }
+        (decodedText) => {
+          applyScanResult(decodedText, "Live scan");
+          void stopLiveScanner();
+        },
+        () => {
+          // Ignore per-frame decode misses while the camera is active.
         }
       );
 
-      controlsRef.current = controls;
       setStatus("scanning");
       setMessage("Camera is active. Hold the barcode steady inside the frame.");
     } catch (error) {
+      html5ScannerRef.current = null;
       setStatus("error");
-      setMessage(error instanceof Error ? error.message : "Unable to start camera scanner.");
+      setMessage(mapCameraError(error));
+    }
+  }
+
+  async function decodePhotoWithZxing(file: File) {
+    const reader = new BrowserMultiFormatReader();
+    const objectUrl = URL.createObjectURL(file);
+
+    try {
+      const result = await reader.decodeFromImageUrl(objectUrl);
+      return result.getText().trim();
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
+
+  async function decodePhotoWithHtml5(file: File) {
+    const scanner = new Html5Qrcode(scannerRegionId, { verbose: false });
+    try {
+      const result = await scanner.scanFile(file, false);
+      return result.trim();
+    } finally {
+      try {
+        scanner.clear();
+      } catch {
+        // Scanner region may already be cleared.
+      }
+    }
+  }
+
+  async function handlePhotoSelected(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (!file) {
+      return;
+    }
+
+    setStatus("starting");
+    setMessage("Reading barcode from photo...");
+
+    try {
+      let decodedText = "";
+
+      try {
+        decodedText = await decodePhotoWithZxing(file);
+      } catch {
+        decodedText = await decodePhotoWithHtml5(file);
+      }
+
+      if (!decodedText) {
+        throw new Error("No barcode was detected in that photo.");
+      }
+
+      applyScanResult(decodedText, "Photo scan");
+    } catch (error) {
+      setStatus("error");
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to read a barcode from that photo. Retake the picture with the label centered."
+      );
     }
   }
 
   useEffect(() => {
     return () => {
-      controlsRef.current?.stop();
+      void stopLiveScanner();
     };
   }, []);
 
   return (
     <div className="scanner-field">
+      {environment.insecureHttp ? (
+        <p className="scanner-guidance warning">
+          Live camera scanning is blocked on <strong>http://{environment.hostLabel}</strong>. Use{" "}
+          <strong>Scan from Photo</strong> below until IT enables HTTPS.
+        </p>
+      ) : null}
+
+      {environment.showSafariHint ? (
+        <p className="scanner-guidance">
+          iPhone tip: live camera scanning is most reliable in <strong>Safari</strong>. Scan from
+          Photo works in Chrome and Edge too.
+        </p>
+      ) : null}
+
       <div className={`scan-box scanner-box ${status === "scanning" ? "active" : ""}`}>
-        <video
-          aria-label="Barcode camera preview"
-          className="scanner-video"
-          muted
-          playsInline
-          ref={videoRef}
-        />
+        <div className="scanner-region" id={scannerRegionId} />
         <span>{message}</span>
       </div>
 
       <div className="scanner-controls">
-        <button className="button" onClick={startScanner} type="button">
-          {status === "scanning" || status === "starting" ? "Restart Camera" : "Start Camera"}
+        <button
+          className="button"
+          disabled={!environment.canUseLiveCamera && status !== "scanning"}
+          onClick={() => void startLiveScanner()}
+          type="button"
+        >
+          {status === "scanning" || status === "starting" ? "Restart Live Camera" : "Start Live Camera"}
         </button>
-        <button className="button secondary" onClick={stopScanner} type="button">
+        <button className="button secondary" onClick={() => void stopLiveScanner()} type="button">
           Stop Camera
         </button>
+        <button
+          className="button secondary"
+          onClick={() => photoInputRef.current?.click()}
+          type="button"
+        >
+          Scan from Photo
+        </button>
+        <input
+          accept="image/*"
+          capture="environment"
+          className="scanner-photo-input"
+          onChange={(event) => void handlePhotoSelected(event)}
+          ref={photoInputRef}
+          type="file"
+        />
       </div>
 
       <div className="field">
