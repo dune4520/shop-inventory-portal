@@ -47,6 +47,16 @@ export function BulkInventoryImportForm() {
         loads of ~1000 part numbers. Import in batches if needed (5000 row limit per file).
       </p>
 
+      <div className="button-row wide-field">
+        <a
+          className="button secondary"
+          download="inventory-import-template.csv"
+          href="/templates/inventory-import-template.csv"
+        >
+          Download CSV template
+        </a>
+      </div>
+
       <div className="form-actions wide-field">
         <ImportButton />
       </div>

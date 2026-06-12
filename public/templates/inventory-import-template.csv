@@ -1,0 +1,4 @@
+partNumber,quantityOnHand,description,manufacturer,category,binLocation,reorderPoint,costPrice,cccListPrice,vinPrefix
+EV-CLIP-001,25,EV bumper retaining clip,Generic,Fasteners,A1,10,1.25,4.75,
+1081401-E0-D,3,Front bracket OEM,Tesla,Structural,B2,1,45.00,120.00,7SA
+RIV-BRKT-778,0,Front reinforcement bracket,Rivian,Body Panels,C4,2,180.00,326.40,
