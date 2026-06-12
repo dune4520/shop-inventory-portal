@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { BrowserMultiFormatReader } from "@zxing/browser";
 import { Html5Qrcode } from "html5-qrcode";
+import { createPhotoPreviewUrl, decodeBarcodeFromPhoto } from "@/lib/decodeBarcodeFromPhoto";
 import {
   buildScannerGuidance,
   getScannerEnvironment,
@@ -10,7 +10,7 @@ import {
 } from "@/lib/mobileScanner";
 
 /** Change when scanner UX updates — visible on phone to confirm deploy. */
-export const SCANNER_BUILD_LABEL = "http-photo-v3";
+export const SCANNER_BUILD_LABEL = "http-photo-v4";
 
 type InventorySuggestion = {
   description: string | null;
@@ -28,10 +28,20 @@ export function BarcodeScannerField({
   const scannerRegionId = useId().replace(/:/g, "");
   const photoInputId = useId().replace(/:/g, "");
   const html5ScannerRef = useRef<Html5Qrcode | null>(null);
+  const previewUrlRef = useRef<string | null>(null);
   const [partNumber, setPartNumber] = useState("");
   const [status, setStatus] = useState<ScannerStatus>("idle");
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [environment] = useState(() => getScannerEnvironment());
   const [message, setMessage] = useState(() => buildScannerGuidance(getScannerEnvironment()));
+
+  function clearPreviewUrl() {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+    }
+    setPreviewUrl(null);
+  }
 
   function applyScanResult(scannedText: string, sourceLabel: string) {
     const value = scannedText.trim();
@@ -115,56 +125,22 @@ export function BarcodeScannerField({
     }
   }
 
-  async function decodePhotoWithZxing(file: File) {
-    const reader = new BrowserMultiFormatReader();
-    const objectUrl = URL.createObjectURL(file);
-
-    try {
-      const result = await reader.decodeFromImageUrl(objectUrl);
-      return result.getText().trim();
-    } finally {
-      URL.revokeObjectURL(objectUrl);
-    }
-  }
-
-  async function decodePhotoWithHtml5(file: File) {
-    const scanner = new Html5Qrcode(scannerRegionId, { verbose: false });
-    try {
-      const result = await scanner.scanFile(file, false);
-      return result.trim();
-    } finally {
-      try {
-        scanner.clear();
-      } catch {
-        // Scanner region may already be cleared.
-      }
-    }
-  }
-
   async function handlePhotoSelected(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    event.target.value = "";
-
     if (!file) {
       return;
     }
 
     setStatus("starting");
-    setMessage("Reading barcode from photo...");
+    setMessage(`Photo received (${Math.max(1, Math.round(file.size / 1024))} KB). Reading barcode...`);
+    clearPreviewUrl();
 
     try {
-      let decodedText = "";
+      const nextPreviewUrl = await createPhotoPreviewUrl(file);
+      previewUrlRef.current = nextPreviewUrl;
+      setPreviewUrl(nextPreviewUrl);
 
-      try {
-        decodedText = await decodePhotoWithZxing(file);
-      } catch {
-        decodedText = await decodePhotoWithHtml5(file);
-      }
-
-      if (!decodedText) {
-        throw new Error("No barcode was detected in that photo.");
-      }
-
+      const decodedText = await decodeBarcodeFromPhoto(file, scannerRegionId);
       applyScanResult(decodedText, "Photo scan");
     } catch (error) {
       setStatus("error");
@@ -173,12 +149,15 @@ export function BarcodeScannerField({
           ? error.message
           : "Unable to read a barcode from that photo. Retake the picture with the label centered."
       );
+    } finally {
+      event.target.value = "";
     }
   }
 
   useEffect(() => {
     return () => {
       void stopLiveScanner();
+      clearPreviewUrl();
     };
   }, []);
 
@@ -192,6 +171,17 @@ export function BarcodeScannerField({
       type="file"
     />
   );
+
+  const scanBoxClassName = [
+    "scan-box",
+    "scanner-box",
+    status === "scanning" ? "active" : "",
+    status === "starting" ? "processing" : "",
+    status === "error" ? "error" : "",
+    status === "found" ? "found" : ""
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div className="scanner-field">
@@ -213,20 +203,26 @@ export function BarcodeScannerField({
         </p>
       ) : null}
 
-      <div className={`scan-box scanner-box ${status === "scanning" ? "active" : ""}`}>
-        <div className="scanner-region" id={scannerRegionId} />
-        <span>{message}</span>
+      <div className={scanBoxClassName}>
+        {previewUrl ? (
+          // Preview uses a local blob URL from the phone camera.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img alt="Captured barcode preview" className="scanner-preview" src={previewUrl} />
+        ) : (
+          <div className="scanner-region" id={scannerRegionId} />
+        )}
+        <span className="scanner-message">{message}</span>
       </div>
 
       {environment.insecureHttp ? (
         <div className="scanner-controls scanner-controls-primary">
           <label className="button scanner-photo-label" htmlFor={photoInputId}>
-            Take Photo of Barcode
+            {status === "starting" ? "Reading Photo..." : "Take Photo of Barcode"}
           </label>
           {photoInput}
           <p className="scanner-footnote">
-            Or type the part number manually in the field below. HTTPS is only needed for live
-            in-browser scanning.
+            Tip: fill the frame with one barcode label, hold steady, and use bright light. Or type
+            the part number manually below.
           </p>
         </div>
       ) : (
@@ -245,7 +241,7 @@ export function BarcodeScannerField({
             Stop Camera
           </button>
           <label className="button secondary scanner-photo-label" htmlFor={photoInputId}>
-            Take Photo of Barcode
+            {status === "starting" ? "Reading Photo..." : "Take Photo of Barcode"}
           </label>
           {photoInput}
         </div>
