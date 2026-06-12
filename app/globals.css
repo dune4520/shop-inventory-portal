@@ -856,6 +856,28 @@ th {
   font-size: 0.85rem;
 }
 
+.stock-intake-stack {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.stock-intake-details {
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+}
+
+.stock-intake-details-body {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 0.85rem;
+}
+
+.session-count {
+  color: inherit;
+  font-weight: 600;
+}
+
 .scanner-stack {
   grid-column: 1 / -1;
 }

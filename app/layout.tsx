@@ -13,7 +13,7 @@ const navigation = [
   { href: "/inventory/stock-intake", label: "Stock Intake" },
   { href: "/repair-orders", label: "Repair Orders" },
   { href: "/mobile/tech-queue", label: "Tech Mobile Queue" },
-  { href: "/mobile/stock-intake", label: "Mobile Stock Intake" },
+  { href: "/mobile/scan-inventory", label: "Scan to Inventory" },
   { href: "/production", label: "Production" },
   { href: "/ordering", label: "Ordering" },
   { href: "/receiving", label: "Receiving" },

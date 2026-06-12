@@ -32,8 +32,8 @@ export default async function StockIntakePage() {
           <Link className="button secondary" href="/inventory">
             Back to inventory
           </Link>
-          <Link className="button secondary" href="/mobile/stock-intake">
-            Mobile stock intake
+          <Link className="button secondary" href="/mobile/scan-inventory">
+            Mobile barcode scan
           </Link>
         </div>
       </section>

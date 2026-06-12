@@ -39,6 +39,7 @@ const protectedRoutes: Array<{
   { prefix: "/ems", roles: ["OWNER", "PRODUCTION_MANAGER", "ESTIMATOR"] },
   { prefix: "/mobile/tech-queue", roles: ["OWNER", "TECHNICIAN", "PRODUCTION_MANAGER"] },
   { prefix: "/mobile/stock-intake", roles: ["OWNER", "PARTS_MANAGER", "PRODUCTION_MANAGER", "TECHNICIAN"] },
+  { prefix: "/mobile/scan-inventory", roles: ["OWNER", "PARTS_MANAGER", "PRODUCTION_MANAGER", "TECHNICIAN"] },
   { prefix: "/users", roles: ["OWNER"] },
   { prefix: "/account", roles: [...roles] },
   { prefix: "/unauthorized", roles: [...roles] },

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { RepairOrderStatus, RoPartStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { markPartPhysicallyUsed } from "./actions";
@@ -71,6 +72,11 @@ export default async function TechQueuePage() {
             Scan a part, review the internet lookup, then tap <strong>Record Used Part</strong> to
             add it to inventory (if new) and attach it to the selected repair order.
           </p>
+        </div>
+        <div className="button-row">
+          <Link className="button secondary" href="/mobile/scan-inventory">
+            Scan to inventory (no RO)
+          </Link>
         </div>
       </section>
 
