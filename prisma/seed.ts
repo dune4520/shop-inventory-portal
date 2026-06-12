@@ -26,13 +26,13 @@ const seedUsers: SeedUser[] = [
   {
     email: "owner@yourshop.com",
     name: "Master Owner",
-    password: process.env.SEED_OWNER_PASSWORD ?? "ChangeMeOwner123!",
+    password: process.env.SEED_OWNER_PASSWORD ?? "OwnerSecurePass123",
     role: UserRole.OWNER
   },
   {
     email: "manager@yourshop.com",
     name: "Production Manager",
-    password: process.env.SEED_MANAGER_PASSWORD ?? "ChangeMeManager123!",
+    password: process.env.SEED_MANAGER_PASSWORD ?? "ManagerSecurePass456",
     role: UserRole.PRODUCTION_MANAGER
   },
   {
@@ -44,7 +44,7 @@ const seedUsers: SeedUser[] = [
   {
     email: "tech@yourshop.com",
     name: "Technician",
-    password: process.env.SEED_TECH_PASSWORD ?? "ChangeMeTech123!",
+    password: process.env.SEED_TECH_PASSWORD ?? "TechPass789",
     role: UserRole.TECHNICIAN
   },
   {

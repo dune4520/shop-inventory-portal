@@ -26,7 +26,9 @@ export function LoginForm() {
     setIsSubmitting(false);
 
     if (result?.error) {
-      setError("Login failed. Check the email and password, then try again.");
+      setError(
+        "Login failed. Use owner@yourshop.com / OwnerSecurePass123 unless your server seed used custom passwords. After re-seeding, try again."
+      );
       return;
     }
 
