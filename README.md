@@ -118,6 +118,28 @@ A no-key DuckDuckGo Instant Answer lookup is enabled by default for basic public
 PART_ENRICHMENT_PUBLIC_WEB="false"
 ```
 
+### Optional AI enrichment (recommended for shop catalog quality)
+
+Set an OpenAI API key on the server to enable the AI enrichment engine. After a barcode is decoded, the server:
+
+1. Searches public web results for that part number
+2. Sends those snippets to the model
+3. Returns structured inventory fields (`description`, `manufacturer`, `category`, `sourceUrl`)
+
+```bash
+OPENAI_API_KEY="sk-..."
+OPENAI_PART_MODEL="gpt-4o-mini"
+PART_ENRICHMENT_AI="true"
+```
+
+Disable AI enrichment without removing the key:
+
+```bash
+PART_ENRICHMENT_AI="false"
+```
+
+AI enrichment improves description quality. Product photos still come from page Open Graph / image search when available and are cached under `public/images/inventory/`.
+
 For better automotive results, connect a real approved catalog/search provider by setting:
 
 ```bash
