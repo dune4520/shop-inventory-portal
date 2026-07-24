@@ -582,8 +582,18 @@ class DuckDuckGoHtmlSearchProvider implements PartEnrichmentProvider {
   }
 }
 
+class AiWebEnrichmentProvider implements PartEnrichmentProvider {
+  name = "openai-web-enrichment";
+
+  async lookup(partNumber: string): Promise<PartEnrichment | null> {
+    const { lookupPartWithAi } = await import("@/services/aiPartEnrichment");
+    return lookupPartWithAi(partNumber);
+  }
+}
+
 const providers: PartEnrichmentProvider[] = [
   new ConfiguredCatalogApiProvider(),
+  new AiWebEnrichmentProvider(),
   new DuckDuckGoHtmlSearchProvider(),
   new PublicDuckDuckGoProvider()
 ];

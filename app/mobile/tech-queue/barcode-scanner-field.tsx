@@ -11,7 +11,7 @@ import {
 } from "@/lib/mobileScanner";
 
 /** Change when scanner UX updates — visible on phone to confirm deploy. */
-export const SCANNER_BUILD_LABEL = "http-photo-v7";
+export const SCANNER_BUILD_LABEL = "http-photo-v8";
 
 type InventorySuggestion = {
   description: string | null;
@@ -141,7 +141,9 @@ export function BarcodeScannerField({
     }
 
     setStatus("starting");
-    setMessage(`Photo received (${Math.max(1, Math.round(file.size / 1024))} KB). Reading barcode...`);
+    setMessage(
+      `Photo received (${Math.max(1, Math.round(file.size / 1024))} KB). Trying enhanced decode...`
+    );
     clearPreviewUrl();
 
     try {
@@ -205,12 +207,10 @@ export function BarcodeScannerField({
         </p>
       ) : null}
 
-      {environment.showSafariHint && !environment.insecureHttp ? (
-        <p className="scanner-guidance">
-          iPhone tip: live camera scanning is most reliable in <strong>Safari</strong>. Take Photo
-          of Barcode also works in Chrome and Edge.
-        </p>
-      ) : null}
+      <p className="scanner-guidance">
+        Photo tips: fill most of the frame with the barcode, avoid glare, and hold steady. The app
+        now retries contrast / zoom / slight tilt variants, then OCR if the barcode still fails.
+      </p>
 
       <div className={scanBoxClassName}>
         {previewUrl ? (

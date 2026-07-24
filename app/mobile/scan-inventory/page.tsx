@@ -22,9 +22,9 @@ export default async function MobileScanInventoryPage() {
           <p className="eyebrow">Barcode scan to inventory</p>
           <h2>Scan part numbers into inventory — no repair order.</h2>
           <p>
-            Use <strong>Take Photo of Barcode</strong>, set quantity and bin, then tap{" "}
-            <strong>Add To Inventory</strong>. Repeat with Scan next part for shelf stock and cycle
-            counts.
+            Scan part barcodes into inventory without a repair order. The scanner retries difficult
+            photos (contrast, zoom, tilt, OCR). When <code>OPENAI_API_KEY</code> is configured on
+            the server, AI enrichment fills cleaner descriptions from internet search results.
           </p>
         </div>
         <div className="button-row">

@@ -24,8 +24,8 @@ export default async function StockIntakePage() {
           <h2>Add stock to inventory without a repair order.</h2>
           <p>
             Scan or type a part number, let the server pull description and product photos from the
-            internet, set quantity and bin location, and save directly to the inventory catalog.
-            Use CSV import below for large initial loads.
+            internet (and AI enrichment when enabled), set quantity and bin location, and save
+            directly to the inventory catalog. Use CSV import below for large initial loads.
           </p>
         </div>
         <div className="button-row">
