@@ -30,3 +30,8 @@ pnpm-debug.log*
 
 # typescript
 *.tsbuildinfo
+
+node_modules/
+.next/
+.env
+.pm2/

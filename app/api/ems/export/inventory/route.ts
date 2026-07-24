@@ -1,3 +1,4 @@
+import { Inventory } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { toCsv } from "@/services/emsIntegration";
 
@@ -5,10 +6,10 @@ export async function GET() {
   const inventory = await prisma.inventory.findMany({
     orderBy: [{ partNumber: "asc" }]
   });
-  const rows = inventory.map((item) => ({
+  const rows = inventory.map((item: Inventory) => ({
     binLocation: item.binLocation,
     category: item.category,
-    cccListPrice: item.cccListPrice.toFixed(2),
+    cccListPrice: Number(item.cccListPrice).toFixed(2),
     costPrice: item.costPrice.toFixed(2),
     description: item.description,
     imageUrl: item.imageUrl,
